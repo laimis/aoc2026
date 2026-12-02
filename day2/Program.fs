@@ -14,16 +14,17 @@ let track = String.replicate (program.Length + 1) waypointPattern
 
 
 // we travel through the input using the character positions defined in the program
-let nextSegment (desiredWaypoint: char) (currentPosition: int) (input: string) =
-    let index = input.IndexOf(desiredWaypoint, currentPosition)
+let nextSegment (desiredWaypoint: char) (currentPosition: int) =
+    let index = track.IndexOf(desiredWaypoint, currentPosition)
     index - currentPosition
 
 let distanceTravelled (programInput: string) =
+    let start = 1
     programInput
     |> Seq.fold (fun (currentPosition, distanceTravelled) c ->
-        let segmentDistance = nextSegment c currentPosition track
+        let segmentDistance = nextSegment c currentPosition
         currentPosition + segmentDistance + 1, distanceTravelled + segmentDistance + 1
-    ) (1, 0)
+    ) (start, 0)
 
 printfn "Distance traveled (functional): %d" (snd (distanceTravelled program))
 
