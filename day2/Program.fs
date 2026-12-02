@@ -12,21 +12,12 @@ let program =
 
 let track = String.replicate (program.Length + 1) waypointPattern
 
+let nextWaypoint (currentPosition: int) (desiredWaypoint: char) =
+    track.IndexOf(desiredWaypoint, currentPosition + 1)
 
-// we travel through the input using the character positions defined in the program
-let nextSegment (desiredWaypoint: char) (currentPosition: int) =
-    let index = track.IndexOf(desiredWaypoint, currentPosition)
-    index - currentPosition
+let distanceTravelled (programInput: string) = programInput |> Seq.fold nextWaypoint 0
 
-let distanceTravelled (programInput: string) =
-    let start = 1
-    programInput
-    |> Seq.fold (fun (currentPosition, distanceTravelled) c ->
-        let segmentDistance = nextSegment c currentPosition
-        currentPosition + segmentDistance + 1, distanceTravelled + segmentDistance + 1
-    ) (start, 0)
-
-printfn "Distance traveled (functional): %d" (snd (distanceTravelled program))
+printfn "Distance traveled: %d" (distanceTravelled program)
 
 
 // for part 2, traveling changes in order to maximize the distance traveled
@@ -39,4 +30,4 @@ printfn "Distance traveled (functional): %d" (snd (distanceTravelled program))
 let maximizeDistanceOrder = "rvbgyo"
 let rearrangedProgram = program |> Seq.sortBy maximizeDistanceOrder.IndexOf |> System.String.Concat
 
-printfn "Distance traveled (functional, rearranged): %d" (snd (distanceTravelled rearrangedProgram))
+printfn "Distance traveled (rearranged): %d" (distanceTravelled rearrangedProgram)
