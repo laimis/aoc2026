@@ -16,21 +16,19 @@ let track = String.replicate (program.Length + 1) waypointPattern
 // we travel through the input using the character positions defined in the program
 let nextSegment (desiredWaypoint: char) (currentPosition: int) (input: string) =
     let index = input.IndexOf(desiredWaypoint, currentPosition)
-    let segmentDistance = index - currentPosition
-    segmentDistance
+    index - currentPosition
 
-let distanceTravelledFunctional (programInput: string) =
+let distanceTravelled (programInput: string) =
     programInput
     |> Seq.fold (fun (currentPosition, distanceTravelled) c ->
         let segmentDistance = nextSegment c currentPosition track
         currentPosition + segmentDistance + 1, distanceTravelled + segmentDistance + 1
-    ) (track.IndexOf 'r' + 1, 0)
+    ) (1, 0)
 
-printfn "Distance traveled (functional): %d" (snd (distanceTravelledFunctional program))
+printfn "Distance traveled (functional): %d" (snd (distanceTravelled program))
 
 
 // for part 2, traveling changes in order to maximize the distance traveled
-// the idea is that the program changes on each step to choose the waypoint that maximizes the distance traveled
 // you still start at red waypoint. After that, you should look at the program and get the next waypoint that maximizes the distance traveled.
 // if you are at red, the next waypoint that maximizes the distance travelled is red again, if red is not available, then it's v, then b, then g, then y, then o.
 
@@ -40,4 +38,4 @@ printfn "Distance traveled (functional): %d" (snd (distanceTravelledFunctional p
 let maximizeDistanceOrder = "rvbgyo"
 let rearrangedProgram = program |> Seq.sortBy maximizeDistanceOrder.IndexOf |> System.String.Concat
 
-printfn "Distance traveled (functional, rearranged): %d" (snd (distanceTravelledFunctional rearrangedProgram))
+printfn "Distance traveled (functional, rearranged): %d" (snd (distanceTravelled rearrangedProgram))
