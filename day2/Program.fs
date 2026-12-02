@@ -10,7 +10,7 @@ let program =
     | _ -> userInput
     |> fun s -> s.Trim()
 
-let track = String.replicate program.Length waypointPattern
+let track = String.replicate (program.Length + 1) waypointPattern
 
 
 // we travel through the input using the character positions defined in the program
@@ -20,8 +20,8 @@ let nextSegment (desiredWaypoint: char) (currentPosition: int) (input: string) =
     segmentDistance
 
 let distanceTravelledFunctional (programInput: string) =
-    programInput.ToCharArray()
-    |> Array.fold (fun (currentPosition, distanceTravelled) c ->
+    programInput
+    |> Seq.fold (fun (currentPosition, distanceTravelled) c ->
         let segmentDistance = nextSegment c currentPosition track
         currentPosition + segmentDistance + 1, distanceTravelled + segmentDistance + 1
     ) (track.IndexOf 'r' + 1, 0)
@@ -38,11 +38,6 @@ printfn "Distance traveled (functional): %d" (snd (distanceTravelledFunctional p
 // then all the b waypoints, and so on according to the maximizeDistanceOrder sequence and then we just feed it to the travel function like before it's just the program is rearranged
 
 let maximizeDistanceOrder = "rvbgyo"
-let rearrangedProgram =
-    maximizeDistanceOrder
-    |> Seq.map (fun c -> program |> Seq.filter ((=) c))
-    |> Seq.concat
-    |> Seq.map string
-    |> String.concat ""
+let rearrangedProgram = program |> Seq.sortBy maximizeDistanceOrder.IndexOf |> System.String.Concat
 
 printfn "Distance traveled (functional, rearranged): %d" (snd (distanceTravelledFunctional rearrangedProgram))
