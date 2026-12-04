@@ -26,7 +26,7 @@ type TreeOrGround =
     | Tree
     | Ground
 
-type Point = { R: int; C: int }
+type Point = { Y: int; X: int }
 type Square =
     { TopLeft: Point
       TopRight: Point
@@ -82,10 +82,10 @@ let findSquaresInLine (rowIndex:int) (row:array<TreeOrGround>) =
                         match sameRowDiffColumnChar, diffRowSameColumnChar, diffRowDiffColumnChar with
                         | Tree, Tree, Tree -> 
                             let square = {
-                                TopLeft = {R = rowIndex; C = columnIndex}; 
-                                TopRight = {R = rowIndex; C = columnIndex + distance}
-                                BottomLeft = { R = rowIndex + distance; C = columnIndex}
-                                BottomRight = { R = rowIndex + distance; C = columnIndex + distance}
+                                TopLeft = {Y = rowIndex; X = columnIndex}; 
+                                TopRight = {Y = rowIndex; X = columnIndex + distance}
+                                BottomLeft = { Y = rowIndex + distance; X = columnIndex}
+                                BottomRight = { Y = rowIndex + distance; X = columnIndex + distance}
                             }
                             Some square
                         | _ -> 
@@ -104,4 +104,28 @@ let foundSquares =
 
 debugOutput $"Found {foundSquares.Length} squares"
 
-// now let's rotate the map to see if we can find the squares there
+// 
+// another approach is to first find all the trees in the map
+let treePoints = 
+    map
+    |> Array.mapi (fun rowIndex row -> 
+        row
+        |> Array.mapi (fun columnIndex treeOrGround -> 
+            match treeOrGround with
+            | Tree -> 
+                Some {Y = rowIndex; X = columnIndex}
+            | Ground -> 
+                None
+        )
+        |> Array.choose id
+    )
+    |> Array.concat
+
+
+let allPairs =
+    Array.allPairs treePoints treePoints
+    |> Array.filter (fun (p1 , p2) -> p1 <> p2)
+
+debugOutput $"Produced allPairs of length {allPairs.Length}"
+
+// go over each 
