@@ -8,7 +8,6 @@ let partialDamanageSample = "o??v???y"
 
 
 let worksInAllCases (input:string) = 
-    // "o??v???y"
 
     [1..input.Length]
     |> Seq.find(fun L -> 
@@ -32,31 +31,18 @@ let worksInAllCases (input:string) =
         // false
     )
 
-
-// let input = 
-//     [
-//         noDamageSample;
-//         noDamageSampleTwo;
-//         fullDamageSample;
-//         partialDamanageSample
-//     ]
-
 let input = fileInput
 
-let outcomes =
-    input
-    |> Seq.map(fun candidateBarCode ->
-        
-        let functionForSolution = worksInAllCases
-
-        let shortedInstruction = functionForSolution candidateBarCode
-
-        candidateBarCode, shortedInstruction
-    )
-
-
-outcomes |> Seq.iter (fun (barcode, instructionLength) -> printfn "%s -> %d" barcode instructionLength)
+let outcomes = input |> Seq.map worksInAllCases
 
 // total cost which is sum of instruction lengths
-let totalCost = outcomes |> Seq.sumBy snd
+let totalCost = outcomes |> Seq.sum
+
 printfn "Total cost: %d" totalCost
+
+// now replace all new lines  in the input and run the cost calculation again
+let noNewLines = String.concat ""input
+
+let costWithoutNewLines = worksInAllCases noNewLines
+
+printfn "Cost without new lines: %d" costWithoutNewLines
