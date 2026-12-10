@@ -124,3 +124,53 @@ let middle =
 printfn "Middle %s" middle.ID
 
 
+// I want to see where each corner should go on a grid
+// so I want to print distasnces from one corner to the other corner and
+// do it for all corners
+
+// PART 2
+
+let distancesFrom start =
+    let distances = new System.Collections.Generic.Dictionary<string, int>()
+
+    let queue = new System.Collections.Generic.Queue<Light>()
+    queue.Enqueue start
+    distances[start.ID] <- 0
+
+    while queue.Count > 0 do
+
+        let node = queue.Dequeue()
+
+        for c in node.Connections do
+            if not (distances.ContainsKey c.ID) then
+                distances[c.ID] <- distances[node.ID] + 1
+                queue.Enqueue c
+        
+    distances
+
+let cornerA = corners.Head
+let cornerB = 
+    corners
+    |> List.filter (fun c -> c.ID <> cornerA.ID)
+    |> List.minBy (fun c -> findDistance cornerA c.ID |> Option.get |> snd)
+
+
+let fromA = distancesFrom cornerA
+let fromB = distancesFrom cornerB
+
+let n = fromA[cornerB.ID]
+
+
+let coordinates =
+    tree.Keys
+    |> Seq.map (fun id ->
+        let dA = fromA[id]
+        let dB = fromB[id]
+        let col = (dA - dB + n) / 2
+        let row = dA - col
+        id, (row, col))
+    |> dict
+
+printfn "1: %A  2: %A  3: %A" coordinates["1"] coordinates["2"] coordinates["3"]
+printfn "2026: %A" coordinates["2026"]
+
